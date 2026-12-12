@@ -1,0 +1,481 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>라이선스 엔지니어링 v3 — 못 쓴다를 어떻게 쓰는가로</title><style>:root{--bg:#f7f8fa;--card:#fff;--ink:#17202a;--mut:#5b6b7c;--acc:#0b6e4f;--line:#dfe5ec;--warn:#8a6d00}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}.wrap{max-width:1000px;margin:0 auto;padding:28px 20px 90px}h1{font-size:30px;line-height:1.35;margin:10px 0 16px}h2{font-size:23px;margin:40px 0 12px;border-bottom:2px solid var(--acc);padding-bottom:6px}h3{font-size:18px;margin:26px 0 8px}p,li{word-break:keep-all}a{color:#0b5cad;text-decoration:none}a:hover{text-decoration:underline}code{background:#eef2f7;padding:1px 6px;border-radius:5px;font-size:.9em}pre{background:#101826;color:#dbe7f5;padding:14px 16px;border-radius:10px;overflow:auto}pre code{background:none;color:inherit;padding:0}table{border-collapse:collapse;width:100%;background:var(--card);margin:14px 0;font-size:13.5px;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}th{background:#eef4f1;white-space:nowrap}blockquote{margin:14px 0;padding:12px 16px;background:var(--card);border-left:4px solid var(--acc);color:var(--mut)}hr{border:none;border-top:1px solid var(--line);margin:28px 0}.top{font-size:14px;color:var(--mut);display:flex;gap:14px;flex-wrap:wrap}</style></head><body><main class="wrap"><div class="top"><a href="./">← 통합본</a><span>v3 · 2026-12-12</span></div>
+<h1 id="v3">라이선스 엔지니어링 v3 — "못 쓴다"를 "어떻게 쓰는가"로 바꾸기</h1>
+<blockquote>
+<p>작성 2026-12-12 · 대상: 방 스캔 → 3D/평면도/치수 파이프라인의 <strong>모든 부품 28개</strong>
+원칙: ① 각 LICENSE/ToU <strong>원문 직접 확인</strong>, ② 코드 라이선스와 가중치 라이선스 <strong>분리 판정</strong>, ③ "불가"로 끝내지 않고 <strong>우회로·협상 창구·잔여 리스크</strong>까지, ④ 확인 못 한 건 【미검증】으로 남김.
+이 문서는 v1(경쟁사 조사)·v2(블랙박스 역추적)의 <strong>판정을 갱신·정정</strong>한다. 아래 §1은 기존 체크리스트에서 <strong>틀린 부분만</strong> 모은 것이다.
+⚠️ 법률 조언 아님. 출시 전 법무 재확인 전제.</p>
+</blockquote>
+<hr />
+<h2 id="0-3">0. 3줄 결론</h2>
+<ol>
+<li><strong>"COLMAP은 BSD라 안전"은 반쪽이다.</strong> 코어는 BSD-3이지만 기본 빌드에 <strong>AGPL-3(LSD)·GPL-3(CGAL)·UNC 비영리(SiftGPU)</strong> 가 함께 컴파일된다. 셋 다 빼는 빌드 레시피가 존재한다(§3.3).</li>
+<li><strong>막는 것은 코드가 아니라 가중치와 데이터다.</strong> 코드는 거의 전부 MIT/Apache다. DUSt3R·VGGT원본·SpatialLM·RoomFormer·HorizonNet의 <strong>가중치</strong>가 NC 데이터(Structured3D·ScanNet·ZInD)에 오염돼 있다. 우회로는 ① Apache 가중치로 교체 ② 게이트 상용판 ③ 자기 데이터 재학습 ④ 라이선스 구매/허락 — 4개뿐이고, 이 문서는 그 4개를 부품별로 배정한다.</li>
+<li><strong>가장 싼 합법 경로는 iOS RoomPlan 단독 출시다.</strong> 서버·가중치·데이터 라이선스가 0이다. Android/비LiDAR는 그 다음에, 위 4개 우회로를 조합해 붙인다.</li>
+</ol>
+<hr />
+<h2 id="1">1. 기존 체크리스트 정정 — 원문 대조 결과</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>기존 서술</th>
+<th>원문 확인 결과</th>
+<th>판정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"COLMAP 의존성 VLFeat <strong>GPL</strong> → 빌드 감사 필수"</td>
+<td>COLMAP에 번들된 <code>src/thirdparty/VLFeat/LICENSE</code>는 <strong>BSD-2-Clause</strong> (2조항+면책). GPL 아님</td>
+<td><strong>정정</strong>. VLFeat는 문제없음</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"COLMAP = BSD-3 ✅ 상용 OK"</td>
+<td>코어만 BSD-3. 같은 트리에 <strong>LSD(AGPL-3, 기본 ON)</strong>, <strong>CGAL(GPL/LGPL 혼합, 기본 ON)</strong>, <strong>SiftGPU(UNC "educational, research and non-profit purposes")</strong> 가 번들·컴파일됨</td>
+<td><strong>보완</strong>. 기본 빌드는 "BSD"가 아님</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"VGGT 원본은 NC"</td>
+<td>HF 카드 <code>license: cc-by-nc-4.0</code> ✅ <strong>그러나</strong> 저장소 <code>LICENSE.txt</code>(v1, 2025-07-29)엔 <strong>NC 조항이 없고</strong> 사용·복제·배포·2차작성·수정을 로열티 없이 허여, 제한은 AUP와 재배포 시 동일 라이선스 적용뿐</td>
+<td><strong>충돌 확인</strong>. 카드와 원문이 다름 → Commercial 게이트 사용이 안전</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"RoomFormer 가중치 미검증"</td>
+<td>코드 MIT ✅. 그러나 학습셋이 <strong>Structured3D ToU(비상업·재배포 금지)</strong> + <strong>SceneCAD(=ScanNet ToU, 비상업)</strong></td>
+<td><strong>확정</strong>. 가중치 그대로 상용 불가</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"HorizonNet 가중치는 데이터 조건 전이"</td>
+<td>코드 MIT ✅. README 원문 "By downloading the weights, you agree with the license and term of usage of the training datasets" — 학습셋에 ZInD·Structured3D·Matterport3D 포함</td>
+<td><strong>확정</strong>. 재학습 필요</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"CubiCasa 특허 0건"</td>
+<td>공개 검색에서 대표 특허를 특정하지 못함</td>
+<td><strong>유보</strong>. "0건" 단정 대신 미확인으로 내림</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"ZInD는 학술 전용"</td>
+<td>README 원문: "Zillow licenses ZInD for academic use only. ZInD is <strong>not</strong> licensed for commercial purposes." 상용은 <strong>제안서(500단어) 메일</strong>로 별도 협의</td>
+<td><strong>확정 + 창구 발견</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td>"Structured3D/ScanNet = NC"</td>
+<td>ToU 원문 공통: "use the Database <strong>only for non-commercial research and educational</strong>" + 재배포 금지 + <strong>for-profit 고용주도 구속</strong></td>
+<td><strong>확정</strong></td>
+</tr>
+</tbody>
+</table>
+<p>체크리스트가 놓친 부품: CGAL, LSD, SiftGPU, PoissonRecon, gsplat 대체 대상. 아래 표가 전부다.</p>
+<hr />
+<h2 id="2-28">2. 부품 28개 전수 판정</h2>
+<p>표기: <strong>✅ 그대로 배포 가능 · ⚠️ 조건부/우회 필요 · ❌ 그대로는 불가</strong>
+"우회로"는 §3의 번호를 가리킨다.</p>
+<table>
+<thead>
+<tr>
+<th>부품</th>
+<th>라이선스(원문)</th>
+<th>판정</th>
+<th>우회로</th>
+<th>잔여 리스크</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>COLMAP 코어</td>
+<td>BSD-3 (<code>LICENSE</code>)</td>
+<td>✅</td>
+<td>—</td>
+<td>3조항 고지 의무</td>
+</tr>
+<tr>
+<td>VLFeat(번들 SIFT)</td>
+<td>BSD-2 (<code>thirdparty/VLFeat/LICENSE</code>)</td>
+<td>✅</td>
+<td>—</td>
+<td>없음(정정)</td>
+</tr>
+<tr>
+<td>SiftGPU(번들)</td>
+<td>UNC "educational, research and non-profit"</td>
+<td>⚠️</td>
+<td>①CPU 경로 ②소스 제거 ③UNC 허락</td>
+<td>GPU SIFT 미사용 시 성능 10~30x 저하</td>
+</tr>
+<tr>
+<td>CGAL(기본 ON)</td>
+<td>파일별 GPL-3/LGPL-3</td>
+<td>⚠️</td>
+<td>①<code>-DCGAL_ENABLED=OFF</code> ②GeometryFactory 상용</td>
+<td>Mesher(Poisson/Delaunay) 상실</td>
+</tr>
+<tr>
+<td>LSD(기본 ON)</td>
+<td>AGPL-3</td>
+<td>⚠️</td>
+<td>①<code>-DLSD_ENABLED=OFF</code> ②소스 공개</td>
+<td>없음(라인검출은 선택)</td>
+</tr>
+<tr>
+<td>PoissonRecon(번들)</td>
+<td>MIT</td>
+<td>✅</td>
+<td>—</td>
+<td>없음</td>
+</tr>
+<tr>
+<td>DA3-SMALL / BASE</td>
+<td>Apache-2.0 (repo LICENSE + HF 태그)</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DA3METRIC-LARGE / MONO-LARGE</td>
+<td>Apache-2.0 (HF 태그)</td>
+<td>✅</td>
+<td>—</td>
+<td>정확도는 별개 문제</td>
+</tr>
+<tr>
+<td>DA3-LARGE-1.1</td>
+<td>HF <code>apache-2.0</code> / README 표는 CC-BY-NC</td>
+<td>⚠️</td>
+<td>④ 당분간 미채택</td>
+<td>표기 충돌</td>
+</tr>
+<tr>
+<td>DA3-GIANT / NESTED-GIANT</td>
+<td>CC-BY-NC-4.0</td>
+<td>❌</td>
+<td>⑦ 벤치만</td>
+<td>성능 최상급 상실</td>
+</tr>
+<tr>
+<td>DA2-Small</td>
+<td>Apache-2.0</td>
+<td>✅</td>
+<td>—</td>
+<td>V2 계열 최저성능</td>
+</tr>
+<tr>
+<td>DA2-Base / Large</td>
+<td>CC-BY-NC-4.0</td>
+<td>❌</td>
+<td>③④</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DUSt3R / MASt3R / CUT3R</td>
+<td>CC-BY-NC-SA-4.0</td>
+<td>❌</td>
+<td>⑥ 협상 / ⑤ 재구현 / ⑦ 프로토타입만</td>
+<td>SA 전염, 상용가 미공개</td>
+</tr>
+<tr>
+<td>VGGT 원본</td>
+<td>HF 카드 NC ↔ repo LICENSE NC조항 없음</td>
+<td>⚠️</td>
+<td>④ Commercial 게이트</td>
+<td>표기 충돌</td>
+</tr>
+<tr>
+<td>VGGT-1B-Commercial</td>
+<td>Meta Research License, gated(manual), <strong>군사 제외</strong></td>
+<td>✅ 신청 후</td>
+<td>④</td>
+<td>승인 대기, AUP</td>
+</tr>
+<tr>
+<td>MapAnything</td>
+<td>코드 Apache / 가중치 CC-BY-NC</td>
+<td>⚠️</td>
+<td>⑤ 재학습</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Fast3R</td>
+<td>FAIR Noncommercial</td>
+<td>❌</td>
+<td>⑦</td>
+<td>—</td>
+</tr>
+<tr>
+<td>UniDepthV2</td>
+<td>CC-BY-NC-4.0</td>
+<td>❌</td>
+<td>④</td>
+<td>메트릭 단안 대안은 DA3METRIC</td>
+</tr>
+<tr>
+<td>SpatialLM</td>
+<td>코드 Apache(Pointcept) / 인코더 가중치 NC</td>
+<td>⚠️</td>
+<td>⑤ 인코더 교체·재학습</td>
+<td>재학습 비용</td>
+</tr>
+<tr>
+<td>RoomFormer</td>
+<td>코드 MIT / 가중치 무라이선스 + NC 학습셋</td>
+<td>⚠️</td>
+<td>⑤ 재학습</td>
+<td>한국 아파트 도메인갭</td>
+</tr>
+<tr>
+<td>HorizonNet</td>
+<td>코드 MIT / 가중치 데이터 조건</td>
+<td>⚠️</td>
+<td>⑤ 재학습</td>
+<td>360 입력 전제</td>
+</tr>
+<tr>
+<td>CubiCasa5K</td>
+<td>CC-BY-NC-4.0</td>
+<td>❌ 학습</td>
+<td>⑧ 평가만 / 재라벨 / ⑥</td>
+<td>5,000장 재라벨 비용</td>
+</tr>
+<tr>
+<td>ZInD 데이터</td>
+<td>Zillow ToU(학술 전용)</td>
+<td>❌</td>
+<td>⑥ 제안서 메일</td>
+<td>승인 불확실</td>
+</tr>
+<tr>
+<td>Structured3D 데이터</td>
+<td>ToU(비상업·재배포 금지·고용주 구속)</td>
+<td>❌</td>
+<td>⑥ / ⑧</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ScanNet 데이터</td>
+<td>ScanNet ToU(비상업)</td>
+<td>❌</td>
+<td>⑥ / ⑧</td>
+<td>승인제</td>
+</tr>
+<tr>
+<td>INRIA 3DGS</td>
+<td>사전 서면동의 필수, 위반 시 forgery</td>
+<td>❌</td>
+<td>⑥ <code>stip-sophia.transfert@inria.fr</code> / gsplat</td>
+<td>—</td>
+</tr>
+<tr>
+<td>gsplat</td>
+<td>Apache-2.0</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Apple RoomPlan</td>
+<td>Apple Developer Program 약관</td>
+<td>✅ (iOS 한정)</td>
+<td>—</td>
+<td>Android/웹 불가, LiDAR 필수, $99/년</td>
+</tr>
+</tbody>
+</table>
+<p><strong>합계: 그대로 ✅ 9 · 우회 ⚠️ 9 · 불가 ❌ 10. 불가 10개 중 9개가 "가중치/데이터"다.</strong></p>
+<hr />
+<h2 id="3-8">3. 엔지니어링 플레이북 8개</h2>
+<h3 id="31">3.1 코드 ≠ 가중치 — 판정을 두 줄로 쪼갠다</h3>
+<p>MIT/Apache 코드는 <strong>아키텍처·구현</strong>만 허여한다. 배포물에 들어가는 건 가중치다. 그래서 "코드 MIT니까 쓴다"는 RoomFormer·HorizonNet에서 특히 위험하다.
+- 적용: 두 항목을 항상 분리 기록하고, <strong>가중치가 NC면 "코드만 채택 + 자체 학습"</strong> 으로 전환.
+- 금지: NC 가중치를 제품 이미지에 <code>vendor/</code>로 넣고 "연구용"이라 고지하는 것. 제품이 상업적 이득을 추구하면 NC 위반이다.</p>
+<h3 id="32-aggregation-gplagpl">3.2 프로세스 경계(aggregation) — GPL/AGPL은 "따로 실행"</h3>
+<p>COLMAP을 앱에 정적 링크하지 않고 <strong>별도 실행파일 + CLI/HTTP</strong>로 돌린다. 앱 코드는 비공개 유지, COLMAP 쪽 의무만 이행.
+- AGPL §13 대비: COLMAP을 <strong>수정</strong>해 네트워크 서비스로 제공하면 수정본 소스 제공 창구를 둔다(미수정이면 원본 링크로 충분).
+- 실무: <code>subprocess.run([...])</code> + 버전 고정 + <code>NOTICE</code>에 라이선스 전문. 모바일 앱에 넣을 때는 서버에서만 돌린다(앱 바이너리 번들 금지).</p>
+<h3 id="33-agplgplunc">3.3 빌드 플래그로 AGPL/GPL/UNC를 물리적으로 제거</h3>
+<pre><code>cmake -S colmap -B build -DCMAKE_BUILD_TYPE=Release \
+  -DCUDA_ENABLED=OFF -DOPENGL_ENABLED=OFF -DGUI_ENABLED=OFF \
+  -DLSD_ENABLED=OFF -DCGAL_ENABLED=OFF -DTESTS_ENABLED=OFF
+</code></pre>
+<ul>
+<li>남는 것: 코어 BSD-3 + VLFeat BSD-2 + PoissonRecon MIT. <strong>비상업 코드 0.</strong></li>
+<li>SiftGPU는 소스가 트리에 남으므로 완전 배제하려면 <code>CMakeLists.txt</code>의 <code>COLMAP_ADD_SOURCE_DIR(...SiftGPU...)</code> 한 줄과 <code>feature/sift.cc</code>의 include를 주석 처리(둘 다 <code>#if defined(COLMAP_GPU_ENABLED)</code> 가드 안이라 안전).</li>
+<li>대가: CPU SIFT만 남아 추출이 10~30배 느려진다 → 서버 워커를 늘려 흡수(스캔 1건 수 분).</li>
+<li><code>-DCGAL_ENABLED=OFF</code>로 Poisson/Delaunay mesher가 빠지지만, 평면도 목적은 <strong>point cloud + plane RANSAC</strong>이라 mesher가 필요 없다.</li>
+</ul>
+<h3 id="34-apache">3.4 버전 사다리 — 같은 계열에서 Apache 칸만 고른다</h3>
+<ul>
+<li>Depth Anything: V2는 <strong>Small만</strong> Apache(Base/Large는 NC) → 실무는 <strong>DA3-SMALL/BASE</strong> 또는 <strong>DA3METRIC-LARGE</strong>로 간다(전부 Apache).</li>
+<li>VGGT: 원본 대신 <strong>VGGT-1B-Commercial</strong>(게이트).</li>
+<li>3DGS: INRIA 원본 대신 <strong>gsplat</strong>(Apache, 사실상 상위호환 API).</li>
+</ul>
+<h3 id="35">3.5 게이트 상용판 — 무료지만 "신청"이 필요</h3>
+<ul>
+<li><code>facebook/VGGT-1B-Commercial</code>은 HF에서 수동 승인. 승인 전엔 원본을 쓰지 말고 DA3로 개발.</li>
+<li>승인 후에도 AUP(군사 용도 제한)와 재배포 시 동일 라이선스 적용을 지킨다.</li>
+<li>Meta는 원본 VGGT-1B의 repo LICENSE를 2025-07-29 개정해 NC 문구를 지웠지만 HF 카드는 아직 NC다. <strong>법무적으로는 Commercial 리포를 쓰는 게 방어적</strong>이다.</li>
+</ul>
+<h3 id="36-3">3.6 협상 창구 — 메일 한 통이 재작성 3주를 이긴다</h3>
+<table>
+<thead>
+<tr>
+<th>대상</th>
+<th>창구</th>
+<th>요청 문안 핵심</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ZInD</td>
+<td><code>ZInD@zillowgroup.com</code> (500단어 제안서)</td>
+<td>제품명·용도·상업 사용 범위·재배포 여부</td>
+</tr>
+<tr>
+<td>INRIA 3DGS</td>
+<td><code>stip-sophia.transfert@inria.fr</code></td>
+<td>상업 라이선스 조건·기간·제품 범위</td>
+</tr>
+<tr>
+<td>NAVER(DUSt3R/MASt3R)</td>
+<td>NAVER Labs 3D Vision</td>
+<td>상용 라이선스 견적(공개 가격 없음)</td>
+</tr>
+<tr>
+<td>CubiCasa5K</td>
+<td>CubiCasa</td>
+<td>데이터 상업 학습 허여</td>
+</tr>
+<tr>
+<td>SiftGPU</td>
+<td><code>ccwu@cs.unc.edu</code></td>
+<td>비영리 조항의 상업 사용 해석 확인</td>
+</tr>
+<tr>
+<td>CGAL</td>
+<td>GeometryFactory</td>
+<td>상용 라이선스(빌드 플래그로 회피 가능하므로 후순위)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="37-nc">3.7 재학습·증류 — NC 가중치를 "스승"으로만 쓴다</h3>
+<ul>
+<li><strong>재학습</strong>: RoomFormer/HorizonNet 코드(MIT) + 자체 촬영·라벨 데이터 → 가중치가 내 것이 된다. Structured3D/ScanNet은 평가에만.</li>
+<li><strong>증류</strong>: NC 모델(SpatialLM·DUSt3R)로 <strong>자기 데이터에 라벨을 생성</strong>하고 학생 모델을 학습. 학생 가중치는 내 것.</li>
+<li>잔여 리스크: "교사 출력물의 라이선스 전염"은 판례가 얇다 → 계약서·약관에 출력물 제한이 없는지 확인하고, 리스크가 큰 부품은 재학습으로 간다.</li>
+<li><strong>인코더 교체</strong>: SpatialLM은 인코더(Sonata/SceneScript, NC)만 갈아끼우고 디코더를 재학습하면 코드(Apache)를 살린다.</li>
+</ul>
+<h3 id="38">3.8 데이터는 "사는 것"보다 "만드는 것"</h3>
+<ul>
+<li>자체 촬영 30~50세대 + 라벨 규약(벽/문/창/개구부)이면 RoomFormer급 재학습이 가능하다. 한국 아파트 문법(벽식·발코니 확장)은 어차피 공개 데이터에 없다.</li>
+<li>CubiCasa5K는 <strong>평가셋</strong>으로만 쓰고, 라벨 체계(80+ 카테고리, polygon)를 참고한다. 데이터 자체를 제품에 넣지 않으면 NC여도 무해하다.</li>
+</ul>
+<hr />
+<h2 id="4">4. 컴플라이언스 패키지 (출시 체크리스트)</h2>
+<ul>
+<li>[ ] <code>NOTICE</code> — BSD-3(COLMAP), BSD-2(VLFeat), MIT(PoissonRecon) 전문 + 저작권자 표기. 앱 정보 화면에서 2탭 이내 접근.</li>
+<li>[ ] COLMAP 소스 제공 창구(버전 태그 고정 URL). 수정 시 diff 공개.</li>
+<li>[ ] AGPL 잔존 시(LSD 켬) 네트워크 소스 제공 안내문.</li>
+<li>[ ] 제품 이미지에 NC 가중치 0인지 CI 검사(파일명·sha256 화이트리스트).</li>
+<li>[ ] 학습 파이프라인 문서에 데이터 ToU 사본과 "고용주 구속" 확인 서명.</li>
+<li>[ ] App Store 개인정보처리방침에 스캔 데이터 처리(온디바이스/서버) 구분 표기.</li>
+</ul>
+<hr />
+<h2 id="5-fto-hover-2">5. 특허 FTO — Hover 2건은 살아있다</h2>
+<ul>
+<li><code>US12784343B2</code> — <strong>Active / Granted</strong>. 청구항 1 요지: <em>복수 이미지 + ML 의미 라벨 + 선택 이미지쌍의 extrinsic과 재투영 오차에 기반한 3D 위치 추정 + 3D 표현 생성.</em> 즉 <strong>"ML 의미분할 → epipolar/재투영으로 3D 삼각측량"</strong> 이 핵심.</li>
+<li><code>US20210243362A1</code> — <strong>Granted</strong>. 가이드 캡처 UI + 이미지쌍 대응 품질 피드백.</li>
+<li>회피 설계 3개: ① semantic 라벨을 3D 위치 추정의 <strong>구동 입력</strong>으로 쓰지 않는다(기하 RANSAC 주도, semantic은 후처리 분류). ② 삼각측량을 이미지쌍 epipolar가 아니라 <strong>다뷰 번들조정/평면 피트</strong>로 한다. ③ 가이드 UI는 "각도 지시"만 하고 correspondence 품질 지표는 노출하지 않는다.</li>
+<li>Matterport 특허(depth 예측·flat surface 보완)는 <strong>서버 파이프라인 내부</strong>라 회피 여지가 크지만, <code>US9953111B2</code>(flat surface 식별+결측 보완)는 "평면 검출 후 구멍 메우기"라 유사성이 높다 → 평면 검출을 자체 RANSAC으로 하고, 결측 보완은 규칙 기반(수직 벽 연장)으로 두면 다르다.</li>
+<li>Apple RoomPlan 특허는 SDK 약관이 API 사용에 대한 묵시적 허여를 주므로 <strong>iOS 경로는 FTO 부담이 사실상 0</strong>이다.</li>
+</ul>
+<hr />
+<h2 id="6-">6. 조립도 — 라이선스-클린 파이프라인</h2>
+<pre><code>[iOS LiDAR]  RoomPlan → CapturedRoom(JSON) → 서버 적재          … 서버·가중치 0
+[비LiDAR]    ARKit/ARCore VIO 프레임 + pose
+              → COLMAP(BSD 빌드: CPU SIFT, CGAL/LSD/CUDA OFF)   … BSD-2/MIT만
+              → DA3METRIC-LARGE 스케일 앵커(또는 DA3-BASE 다뷰)    … Apache
+              → 평면 RANSAC + Manhattan snap + 벽 벡터화(자체)     … 자체 코드
+              → 다각형화(자체, 이후 RoomFormer 아키텍처 재학습)     … MIT+자체 가중치
+              → gsplat 뷰어                                      … Apache
+[QA]         사람 검수 1회 → DimensionEstimate(method, confidence ≤ 0.6)
+</code></pre>
+<ul>
+<li><strong>연구 트랙</strong>(출시 이미지와 분리): DUSt3R/MASt3R/SpatialLM/DA3-GIANT로 품질 상한 측정 → 좋은 부품만 3.6~3.8로 승격.</li>
+<li><strong>하지 말 것</strong>: 연구 트랙 가중치를 제품 이미지에 복사. 디렉터리를 <code>research/</code>와 <code>product/</code>로 물리 분리하고 CI로 막는다.</li>
+</ul>
+<hr />
+<h2 id="7">7. 일정·비용</h2>
+<table>
+<thead>
+<tr>
+<th>주</th>
+<th>할 것</th>
+<th>라이선스 작업</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–2</td>
+<td>RoomPlan MVP(스캔→JSON→면적/치수→PDF)</td>
+<td>Apple 개발자 등록, NOTICE</td>
+</tr>
+<tr>
+<td>3–4</td>
+<td>VIO 캡처 + COLMAP CPU 빌드 파이프라인</td>
+<td>빌드 플래그 확정, 소스 제공 창구</td>
+</tr>
+<tr>
+<td>5–6</td>
+<td>DA3 메트릭 앵커 + 평면 벡터화</td>
+<td>6종 메일 발송(ZInD·INRIA·NAVER·CubiCasa·UNC)</td>
+</tr>
+<tr>
+<td>7–10</td>
+<td>자체 30세대 촬영·라벨, RoomFormer 재학습</td>
+<td>데이터 ToU 사본·서명</td>
+</tr>
+<tr>
+<td>11–12</td>
+<td>QA 게이트, 정확도 리포트</td>
+<td>VGGT-Commercial 승인 결과 반영</td>
+</tr>
+</tbody>
+</table>
+<p>비용: Apple $99/년, GPU 서버(CPU SIFT라 CPU 위주) 월 $60~200, 데이터 라벨 인건비 별도. 라이선스 구매비는 NAVER/INRIA 회신 전 미정.</p>
+<hr />
+<h2 id="8">8. 미해결·미검증</h2>
+<ul>
+<li>DA3-LARGE-1.1 라이선스 표기 충돌(HF Apache ↔ README NC) — ByteDance 확인 필요.</li>
+<li>VGGT repo LICENSE vs HF 카드 충돌의 법적 효력 — Commercial 리포 사용으로 실무 회피.</li>
+<li>CubiCasa 특허 유무 — 대표 특허 특정 실패.</li>
+<li>"NC 모델 출력물의 전염성" — 판례 없음. 계약 문언으로만 판단 가능.</li>
+<li>Matterport 스캔 데이터를 우리 모델 학습에 쓰는 것의 ToU 해석 — EULA와 별개로 Platform Subscription Agreement 확인 필요.</li>
+<li>Apple RoomPlan 산출물의 앱 외부(웹) 재표시 조건 — App Store 심사 지침과 SDK 약관 교차 확인 필요.</li>
+</ul>
+<hr />
+<h2 id="9-1">9. 출처 (전부 1차 원문)</h2>
+<ul>
+<li>COLMAP LICENSE / CMakeLists / VLFeat LICENSE / SiftGPU LICENSE / LSD LICENSE / PoissonRecon LICENSE: <code>github.com/colmap/colmap</code> (main)</li>
+<li>CGAL <code>Installation/LICENSE</code>: <code>github.com/CGAL/cgal</code></li>
+<li>DUSt3R·MASt3R·CUT3R LICENSE: <code>github.com/naver/dust3r</code>, <code>naver/mast3r</code>, <code>CUT3R/CUT3R</code></li>
+<li>VGGT <code>LICENSE.txt</code>: <code>github.com/facebookresearch/vggt</code> · HF <code>facebook/VGGT-1B</code>, <code>facebook/VGGT-1B-Commercial</code></li>
+<li>MapAnything LICENSE + HF <code>facebook/map-anything</code></li>
+<li>Fast3R LICENSE, UniDepth LICENSE: <code>github.com/facebookresearch/fast3r</code>, <code>lpiccinelli-eth/UniDepth</code></li>
+<li>SpatialLM README License 절: <code>github.com/manycore-research/SpatialLM</code></li>
+<li>RoomFormer README/LICENSE: <code>github.com/ywyue/RoomFormer</code></li>
+<li>HorizonNet README/LICENSE: <code>github.com/sunset1995/HorizonNet</code></li>
+<li>Structured3D ToU PDF(Google Drive) · ScanNet ToU PDF(<code>kaldir.vc.cit.tum.de/scannet/ScanNet_TOS.pdf</code>) · ZInD README(<code>github.com/zillow/zind</code>)</li>
+<li>CubiCasa5K LICENSE · INRIA 3DGS LICENSE.md · gsplat LICENSE</li>
+<li>Apple RoomPlan: <code>developer.apple.com/documentation/roomplan</code></li>
+<li>Hover 특허: <code>patents.google.com/patent/US12784343B2</code>, <code>US20210243362A1</code></li>
+<li>Matterport Hybrid Depth 면책: <code>matterport.com/add-ons/matterpak</code></li>
+</ul>
+</main></body></html>
