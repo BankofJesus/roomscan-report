@@ -1,0 +1,22 @@
+{
+ "schema": "roomscan.eval.v1",
+ "cases": 2,
+ "counts": {
+  "PASS": 0,
+  "PROVISIONAL": 0,
+  "FAIL": 2
+ },
+ "median": {
+  "area_err_pct": 46.81,
+  "iou": 0.68,
+  "wall_mean_cm": 39.0,
+  "corner_mean_cm": 120.4
+ },
+ "worst": "synth-001",
+ "stage_ms_median": {
+  "ingest": 0.7,
+  "planes": 188.6,
+  "walls": 1.1,
+  "polygon": 0.1
+ }
+}

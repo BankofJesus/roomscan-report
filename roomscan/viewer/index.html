@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>roomscan — eval viewer</title>
+<style>
+body{margin:0;background:#0f1419;color:#e6edf3;font:14px/1.5 -apple-system,'Apple SD Gothic Neo',sans-serif}
+header{padding:14px 18px;border-bottom:1px solid #2a3441;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+select,button{background:#1b2431;color:#e6edf3;border:1px solid #334052;border-radius:6px;padding:6px 8px}
+main{display:grid;grid-template-columns:1fr 300px;gap:0;height:calc(100vh - 58px)}
+canvas{width:100%;height:100%;display:block}
+aside{padding:16px;border-left:1px solid #2a3441;overflow:auto}
+dt{color:#8b98a9;font-size:12px;margin-top:10px}dd{margin:2px 0 0;font-variant-numeric:tabular-nums}
+.pass{color:#3fb950}.prov{color:#d29922}.fail{color:#f85149}
+.legend{display:flex;gap:14px;font-size:12px;color:#8b98a9}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px}
+</style></head><body>
+<header>
+  <strong>roomscan eval</strong>
+  <select id="pick"></select>
+  <span class="legend"><span><i class="sw" style="background:#2f81f7"></i>예측</span><span><i class="sw" style="background:transparent;border:1.5px dashed #3fb950"></i>정답</span></span>
+</header>
+<main><canvas id="c"></canvas><aside id="m">불러오는 중…</aside></main>
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let data = null;
+const fmt = (v, u='') => (v === undefined ? '—' : v + u);
+function fit() {
+  const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+  cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+  draw();
+}
+function bbox(rows) {
+  const pts = rows.flatMap(r => [...(r.pred?.polygon || []), ...(r.gt?.polygon || [])]);
+  const xs = pts.map(p => p[0]), zs = pts.map(p => p[1]);
+  return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+}
+function draw() {
+  const r = cv.getBoundingClientRect();
+  ctx.clearRect(0, 0, r.width, r.height);
+  if (!data) return;
+  const rows = [data.pred && { pred: data.pred }, data.gt && { gt: data.gt }];
+  const [x0, z0, x1, z1] = bbox(rows);
+  const pad = 40, s = Math.min((r.width - pad * 2) / (x1 - x0 || 1), (r.height - pad * 2) / (z1 - z0 || 1));
+  const ox = pad + (r.width - pad * 2 - (x1 - x0) * s) / 2 - x0 * s;
+  const oz = pad + (r.height - pad * 2 - (z1 - z0) * s) / 2 - z0 * s;
+  const path = poly => { ctx.beginPath(); poly.forEach(([x, z], i) => { const px = ox + x * s, pz = oz + z * s; i ? ctx.lineTo(px, pz) : ctx.moveTo(px, pz); }); ctx.closePath(); };
+  if (data.gt) { ctx.strokeStyle = '#3fb950'; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); path(data.gt.polygon); ctx.stroke(); ctx.setLineDash([]); }
+  if (data.pred?.polygon?.length) { ctx.fillStyle = 'rgba(47,129,247,.22)'; ctx.strokeStyle = '#2f81f7'; ctx.lineWidth = 2; path(data.pred.polygon); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = '#8b98a9'; ctx.font = '12px sans-serif'; ctx.fillText(`${(x1 - x0).toFixed(2)} × ${(z1 - z0).toFixed(2)} m`, pad, cv.height / devicePixelRatio - 14);
+}
+function show() {
+  const d = data, m = d.metrics, v = d.verdict;
+  const cls = v === 'PASS' ? 'pass' : v === 'PROVISIONAL' ? 'prov' : 'fail';
+  document.getElementById('m').innerHTML = `
+    <div class="${cls}" style="font-size:18px;font-weight:700">${v}</div>
+    <dl>
+      <dt>면적 오차</dt><dd>${fmt(m.area_err_pct, ' %')} (정답 ${m.area_gt_m2} m²)</dd>
+      <dt>IoU</dt><dd>${fmt(m.iou)}</dd>
+      <dt>벽면 오차 평균</dt><dd>${fmt(m.wall_mean_cm, ' cm')}</dd>
+      <dt>모서리 오차</dt><dd>${fmt(m.corner_mean_cm, ' cm')}</dd>
+      <dt>실패 조건</dt><dd>${d.fails.length ? d.fails.join(', ') : '없음'}</dd>
+      <dt>스테이지 ms</dt><dd>${JSON.stringify(d.stages_ms)}</dd>
+    </dl>`;
+}
+document.getElementById('pick').onchange = async e => {
+  data = await (await fetch('../data/eval/results/cases/' + e.target.value)).json();
+  show(); draw();
+};
+(async () => {
+  const idx = await (await fetch('../data/eval/results/index.json')).json();
+  const sel = document.getElementById('pick');
+  sel.innerHTML = idx.cases.map(c => `<option value="${c.file}">${c.room_id} — ${c.verdict}</option>`).join('');
+  data = await (await fetch('../data/eval/results/cases/' + idx.cases[0].file)).json();
+  show(); draw();
+})();
+addEventListener('resize', fit); fit();
+</script></body></html>

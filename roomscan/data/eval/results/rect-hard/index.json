@@ -1,0 +1,54 @@
+{
+ "cases": [
+  {
+   "room_id": "synth-001",
+   "verdict": "PROVISIONAL",
+   "file": "001.json"
+  },
+  {
+   "room_id": "synth-002",
+   "verdict": "PASS",
+   "file": "002.json"
+  },
+  {
+   "room_id": "synth-003",
+   "verdict": "PASS",
+   "file": "003.json"
+  },
+  {
+   "room_id": "synth-004",
+   "verdict": "PROVISIONAL",
+   "file": "004.json"
+  },
+  {
+   "room_id": "synth-005",
+   "verdict": "PASS",
+   "file": "005.json"
+  },
+  {
+   "room_id": "synth-006",
+   "verdict": "PASS",
+   "file": "006.json"
+  },
+  {
+   "room_id": "synth-007",
+   "verdict": "PASS",
+   "file": "007.json"
+  },
+  {
+   "room_id": "synth-008",
+   "verdict": "PROVISIONAL",
+   "file": "008.json"
+  },
+  {
+   "room_id": "synth-009",
+   "verdict": "PROVISIONAL",
+   "file": "009.json"
+  },
+  {
+   "room_id": "synth-010",
+   "verdict": "PROVISIONAL",
+   "file": "010.json"
+  }
+ ]
+}

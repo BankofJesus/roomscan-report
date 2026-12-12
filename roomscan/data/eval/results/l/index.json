@@ -1,0 +1,14 @@
+{
+ "cases": [
+  {
+   "room_id": "synth-001",
+   "verdict": "FAIL",
+   "file": "001.json"
+  },
+  {
+   "room_id": "synth-002",
+   "verdict": "FAIL",
+   "file": "002.json"
+  }
+ ]
+}

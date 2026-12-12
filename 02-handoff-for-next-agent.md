@@ -57,7 +57,7 @@
 
 ### Task 2 — 비LiDAR 파노라마/VIO 경로 (서버 배치, 연구 단계)
 - 입력: ARKit/ARCore VIO 비디오(권장) 또는 가이드 파노라마(후순위). §1.2의 부품만 사용.
-- **`roomscan/`에서 출발하세요.** `pipeline.build_floorplan()`의 계약(`PointCloud`→`Floorplan`)을 유지하고, 앞단에 COLMAP/DA3 어댑터(`roomscan/adapters/`)를 붙입니다. 뒤단(planes/walls/polygon/eval)은 이미 측정된 상태라 **기준값을 먼저 재현한 뒤** 손대세요.
+- **`roomscan/`에서 출발하세요** (받기: https://bankofjesus.github.io/roomscan-report/roomscan-guide.html). `pipeline.build_floorplan()`의 계약(`PointCloud`→`Floorplan`)을 유지하고, 앞단에 COLMAP/DA3 어댑터(`roomscan/adapters/`)를 붙입니다. 뒤단(planes/walls/polygon/eval)은 이미 측정된 상태라 **기준값을 먼저 재현한 뒤** 손대세요.
 - 스케일 앵커는 필수입니다: ARKit pose 기반 또는 DA3METRIC-LARGE. 앵커가 없으면 적재하지 않습니다.
 - 적재: `method="photo_photogrammetry"`, confidence ≤0.6 강제(DE-1), `QuoteVersion.status="provisional"` + `VerificationTask(method=contractor_measure)` 생성.
 - 끝났다고 보는 기준: §3 표 + L자 실캡처 IoU 0.8 이상(촬영 방식 개선 포함).
@@ -110,13 +110,15 @@ PASS = 면적 ≤8% **그리고** 벽면평균 ≤15cm **그리고** 모서리 �
 | `03-license-engineering.md` | **v3: 부품 28개 원문 판정·우회로·협상 창구** |
 | `blackbox-forensics/ARTIFACT-FORENSICS.md` | 산출물 분석 원본 |
 | `blackbox-forensics/prototype/` | 이전 프로토타입 (상대깊이, 참고용) |
-| `roomscan/` | **출발 코드**: 스키마·합성·RANSAC·평가·뷰어·테스트 |
+| `roomscan/` (공개: `/roomscan-guide.html`) | **출발 코드**: 스키마·합성·RANSAC·평가·뷰어·테스트 |
 | `roomscan/docs/capture-protocol.md` | 촬영·정답 측정 규칙 (이대로 찍기) |
 | `../DATA-MODEL.md` `../ARCHITECTURE.md` | 설계 계약 |
 
-실제 경로: `roomscan/`은 워크스페이스 루트, 문서는 `gh-pages-report/`(공개본)와 `deliverables/renovation-app/design/roomscan-research/`(사본)에 있습니다.
+실제 경로: `roomscan/`은 저장소 루트의 `roomscan/`(공개 사본, `/roomscan.zip`), 문서는 `gh-pages-report/`(공개본)와 `deliverables/renovation-app/design/roomscan-research/`(사본)에 있습니다.
 
 ## 7. 시작하는 순서
+
+받기: https://bankofjesus.github.io/roomscan-report/roomscan-guide.html (또는 `roomscan.zip`)
 
 ```bash
 cd roomscan

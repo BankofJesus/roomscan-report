@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>roomscan — 출발 코드 받기</title>
+<style>
+body{margin:0;background:#f7f8fa;color:#17202a;font:16px/1.7 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:40px 22px 90px}
+h1{font-size:27px;line-height:1.35;margin:6px 0 14px}
+h2{font-size:18px;margin:34px 0 8px;border-bottom:2px solid #0b6e4f;padding-bottom:5px}
+a{color:#0b5cad}p,li{word-break:keep-all}
+.box{background:#fff;border:1px solid #dfe5ec;border-radius:12px;padding:18px 20px;margin:16px 0}
+pre{background:#101826;color:#dbe7f5;padding:14px 16px;border-radius:10px;overflow:auto;font-size:13.5px}
+code{background:#eef2f7;padding:1px 6px;border-radius:5px}
+.warn{background:#fff8e1;border-color:#e5cf87}
+.btn{display:inline-block;background:#0b6e4f;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:9px;margin:6px 8px 6px 0}
+.btn.alt{background:#1b2431}
+.meta{color:#5b6b7c;font-size:14px}
+</style></head><body><main class="wrap">
+<p class="meta"><a href="./">← 통합본</a> · 2026-12-12</p>
+<h1>roomscan — 출발 코드 받기</h1>
+<p>요청하신 <code>roomscan</code> 폴더입니다. 문서가 아니라 <strong>실행되는 코드</strong>이고, 합성 방으로 기준값까지 재현됩니다. 2단계에서 그대로 이어서 쓰세요.</p>
+
+<div class="box">
+<a class="btn" href="roomscan.zip" download>roomscan.zip 내려받기</a>
+<a class="btn alt" href="roomscan/viewer/">뷰어 열기</a>
+<a class="btn alt" href="roomscan/README.md">README 원문</a>
+</div>
+
+<h2>받은 뒤 3분 확인</h2>
+<pre><code>unzip roomscan.zip &amp;&amp; cd roomscan
+python3 -m unittest discover -s tests -v      # 7개 통과해야 정상
+python3 scripts/run_synth.py --n 10 --strict  # 10/10 PASS (기준값 재현)</code></pre>
+<p>여기까지 나오면 환경은 맞습니다. 그다음 <code>python3 scripts/run_synth.py --n 10 --hard</code>로 <strong>5 PASS / 5 PROVISIONAL</strong>이 나오는지 보세요. 이게 현재 실력의 경계선입니다.</p>
+
+<h2>폴더 구성</h2>
+<ul>
+<li><code>roomscan/schema.py</code> — 캡처·결과 계약(JSON). 이걸 깨지 말고 앞단만 붙이세요.</li>
+<li><code>roomscan/pipeline.py</code> — 오케스트레이션. 단계별 ms가 결과에 남습니다.</li>
+<li><code>roomscan/planes.py</code> · <code>walls.py</code> — 평면 RANSAC, 벽 벡터, 폴리곤, sanity.</li>
+<li><code>roomscan/adapters/colmap.py</code> · <code>da3.py</code> — 서버 재구성 어댑터(연결 골격).</li>
+<li><code>scripts/run_real.py</code> — 실제 촬영 1건 평가.</li>
+<li><code>docs/capture-protocol.md</code> — 이대로 찍어야 데이터가 살아남습니다.</li>
+<li><code>docs/eval-rubric.md</code> — PASS/PROVISIONAL/FAIL 기준.</li>
+</ul>
+
+<div class="box warn">
+<strong>먼저 알아둘 것</strong>
+<ul>
+<li>합성 기준입니다. 실제 방은 아직 0건 측정했습니다.</li>
+<li>L자 방은 합성에서 0/5입니다. 촬영 방식(코너 정지·다중 시점)으로 풀 문제로 보고 있습니다.</li>
+<li>스케일 앵커(ARKit pose 또는 DA3METRIC) 없이는 치수를 신뢰하지 마세요.</li>
+<li>의존성은 파이썬 3.9 + numpy 2.x뿐입니다. GPU는 아직 필요 없습니다.</li>
+<li>평가 임계값을 케이스에 맞춰 고치면 "개선"이 아니라 "조정"입니다.</li>
+</ul>
+</div>
+
+<h2>연결 지점</h2>
+<p><code>PointCloud</code> → <code>build_floorplan()</code> → <code>Floorplan</code>. 앞단(촬영→포인트클라우드)만 COLMAP/DA3로 채우면 나머지는 이미 측정된 상태로 돌아갑니다. 계약을 바꾸지 말고 어댑터에서 맞추세요.</p>
+</main></body></html>

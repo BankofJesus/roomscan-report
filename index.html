@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>방 스캔 역추적 전수조사 + 핸드오프 통합본</title><style>:root{--bg:#f7f8fa;--card:#fff;--ink:#17202a;--mut:#5b6b7c;--acc:#0b6e4f;--line:#dfe5ec;--warn:#8a6d00}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}.wrap{max-width:980px;margin:0 auto;padding:28px 20px 80px}h1{font-size:30px;line-height:1.3;margin:8px 0 18px}h2{font-size:23px;margin:42px 0 12px;border-bottom:2px solid var(--acc);padding-bottom:6px}h3{font-size:18px;margin:28px 0 8px}p,li{word-break:keep-all}a{color:#0b5cad;text-decoration:none}a:hover{text-decoration:underline}code{background:#eef2f7;padding:1px 6px;border-radius:5px;font-size:.9em}pre{background:#101826;color:#dbe7f5;padding:14px 16px;border-radius:10px;overflow:auto}pre code{background:none;color:inherit;padding:0}table{border-collapse:collapse;width:100%;background:var(--card);margin:14px 0;font-size:14px}th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}th{background:#eef4f1}blockquote{margin:14px 0;padding:12px 16px;background:var(--card);border-left:4px solid var(--acc);color:var(--mut)}hr{border:none;border-top:1px solid var(--line);margin:28px 0}.meta{color:var(--mut);font-size:14px}.notice{background:#fff8e1;border:1.5px solid var(--warn);border-radius:10px;padding:16px 18px;margin:18px 0}.notice h2{border:none;margin-top:0;color:var(--warn)}.part{margin-top:56px;border-top:3px solid var(--ink);padding-top:8px}.toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px}.toc li{margin:4px 0}</style></head><body><main class="wrap">
 <h1>방 스캔 → 평면도·3D·치수 앱: 역추적 전수조사 + 구현 핸드오프 (통합본)</h1>
 <p class="meta">작성 2026-12-11~12 · 대상: Hover · Matterport · CubiCasa · Zillow(ZInD) · Apple RoomPlan · magicplan/Twindo/Polycam/Planner5D/RoomSketcher · 본 문서 마지막의 핸드오프 파트부터 구현 시작</p>
-<div style="background:#0b6e4f;color:#fff;border-radius:12px;padding:14px 18px;margin:16px 0;font-size:15px"><strong>🆕 v3 추가 — 라이선스 엔지니어링</strong><br><span style="opacity:.92">"못 쓴다"로 끝내지 않고 부품 28개를 원문 대조해 우회로·협상 창구·잔여 리스크로 재판정. 기존 체크리스트 오류 8건 정정.</span><br><a href="license-engineering.html" style="color:#fff;text-decoration:underline;font-weight:700">→ v3 읽기 (라이선스 엔지니어링)</a></div>
+<div style="background:#0b6e4f;color:#fff;border-radius:12px;padding:14px 18px;margin:16px 0;font-size:15px"><strong>🆕 v3 추가 — 라이선스 엔지니어링</strong><br><span style="opacity:.92">"못 쓴다"로 끝내지 않고 부품 28개를 원문 대조해 우회로·협상 창구·잔여 리스크로 재판정. 기존 체크리스트 오류 8건 정정.</span><br><a href="license-engineering.html" style="color:#fff;text-decoration:underline;font-weight:700">→ v3 읽기 (라이선스 엔지니어링)</a> · <a href="roomscan-guide.html" style="color:#fff;text-decoration:underline;font-weight:700">→ 출발 코드 받기 (roomscan)</a></div>
 <div class="notice"><h2>⚖️ 수집 정당성 고지 — 이 정보는 어떻게 얻었는가</h2>
 <p>본 통합본의 모든 정보는 <strong>공개 채널에서 합법적으로 수집</strong>했습니다. 구체적인 수집 수단은 다음뿐입니다:</p>
 <ul>
@@ -281,7 +281,7 @@
 <h3>Task 2 — 비LiDAR 파노라마/VIO 경로 (서버 배치, 연구 단계)</h3>
 <ul>
 <li>입력: ARKit/ARCore VIO 비디오(권장) 또는 가이드 파노라마(후순위). §1.2의 부품만 사용.</li>
-<li><strong><code>roomscan/</code>에서 출발하세요.</strong> <code>pipeline.build_floorplan()</code>의 계약(<code>PointCloud</code>→<code>Floorplan</code>)을 유지하고, 앞단에 COLMAP/DA3 어댑터(<code>roomscan/adapters/</code>)를 붙입니다. 뒤단(planes/walls/polygon/eval)은 이미 측정된 상태라 <strong>기준값을 먼저 재현한 뒤</strong> 손대세요.</li>
+<li><strong><code>roomscan/</code>에서 출발하세요</strong> (받기: https://bankofjesus.github.io/roomscan-report/roomscan-guide.html). <code>pipeline.build_floorplan()</code>의 계약(<code>PointCloud</code>→<code>Floorplan</code>)을 유지하고, 앞단에 COLMAP/DA3 어댑터(<code>roomscan/adapters/</code>)를 붙입니다. 뒤단(planes/walls/polygon/eval)은 이미 측정된 상태라 <strong>기준값을 먼저 재현한 뒤</strong> 손대세요.</li>
 <li>스케일 앵커는 필수입니다: ARKit pose 기반 또는 DA3METRIC-LARGE. 앵커가 없으면 적재하지 않습니다.</li>
 <li>적재: <code>method="photo_photogrammetry"</code>, confidence ≤0.6 강제(DE-1), <code>QuoteVersion.status="provisional"</code> + <code>VerificationTask(method=contractor_measure)</code> 생성.</li>
 <li>끝났다고 보는 기준: §3 표 + L자 실캡처 IoU 0.8 이상(촬영 방식 개선 포함).</li>
@@ -392,7 +392,7 @@ PASS = 면적 ≤8% <strong>그리고</strong> 벽면평균 ≤15cm <strong>그�
 <td>이전 프로토타입 (상대깊이, 참고용)</td>
 </tr>
 <tr>
-<td><code>roomscan/</code></td>
+<td><code>roomscan/</code> (공개: <code>/roomscan-guide.html</code>)</td>
 <td><strong>출발 코드</strong>: 스키마·합성·RANSAC·평가·뷰어·테스트</td>
 </tr>
 <tr>
@@ -405,8 +405,9 @@ PASS = 면적 ≤8% <strong>그리고</strong> 벽면평균 ≤15cm <strong>그�
 </tr>
 </tbody>
 </table>
-<p>실제 경로: <code>roomscan/</code>은 워크스페이스 루트, 문서는 <code>gh-pages-report/</code>(공개본)와 <code>deliverables/renovation-app/design/roomscan-research/</code>(사본)에 있습니다.</p>
+<p>실제 경로: <code>roomscan/</code>은 저장소 루트의 <code>roomscan/</code>(공개 사본, <code>/roomscan.zip</code>), 문서는 <code>gh-pages-report/</code>(공개본)와 <code>deliverables/renovation-app/design/roomscan-research/</code>(사본)에 있습니다.</p>
 <h2>7. 시작하는 순서</h2>
+<p>받기: https://bankofjesus.github.io/roomscan-report/roomscan-guide.html (또는 <code>roomscan.zip</code>)</p>
 <pre><code class="language-bash">cd roomscan
 python3 -m unittest discover -s tests -v        # 7 tests, 전부 통과 확인
 python3 scripts/run_synth.py --n 10 --strict    # 기준값 재현 (10/10 PASS)
